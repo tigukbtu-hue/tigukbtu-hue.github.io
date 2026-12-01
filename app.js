@@ -253,7 +253,7 @@
       var thumbs = '<span class="last-thumbs">' + rp.cart.slice(0, 3).map(function (r) { return '<span>' + resolve(r.key).thumb + '</span>'; }).join('') + '</span>';
       rows.push(bannerRow('repeat', thumbs, 'Повторить заказ', rp.cart.length + ' ' + posWord(rp.cart.length) + ' · ' + fmt(rp.total), 'repeat'));
     }
-    if (e) rows.push(bannerRow('event', ICON.table, 'Заявка на стол №' + e.no, 'Открыть заявку'));
+    if (e) rows.push(bannerRow('event', ICON.table, 'Заявка на сет №' + e.no, 'Открыть заявку'));
     el.innerHTML = rows.join('');
     el.hidden = !rows.length;
   }
@@ -364,15 +364,15 @@
     var gs = EVENT_SETS.map(function (s) { return s.guests; });
     var range = gs.length ? gs[0] + '–' + gs[gs.length - 1] + ' гостей' : '';
     return '<section class="evtop"><button class="evtop-card" type="button" data-tab-go="events">' +
-      '<span class="evtop-img"><img src="' + 'img/table.webp' + '" alt=""><span class="evtop-kicker">Той · Ас · День рождения</span></span>' +
-      '<span class="evtop-body"><b class="evtop-title">Накроем стол для гостей</b>' +
-      '<small>' + (range ? 'Готовые столы на ' + range + ' или соберите свой' : 'Соберите стол из наших блюд') + ' — сразу увидите полный чек</small>' +
-      '<span class="evtop-cta">Собрать стол <span aria-hidden="true">→</span></span></span></button></section>';
+      '<span class="evtop-img"><img src="img/t-spread.webp?2" alt=""><span class="evtop-kicker">Той · День рождения · Чаепитие</span></span>' +
+      '<span class="evtop-body"><span class="evtop-text"><b class="evtop-title">Сет для гостей</b>' +
+      '<small>' + (range ? 'Готовые сеты на ' + range + ' или соберите свой' : 'Соберите сет из нашего меню') + '. Стол не накрываем — привозим готовый сет</small></span>' +
+      '<span class="evtop-cta">Собрать сет</span></span></button></section>';
   }
   function evPromoHtml() {
     return '<section class="sec"><button class="evpromo" type="button" data-tab-go="events">' +
-      '<img src="' + 'img/table.webp' + '" alt="">' +
-      '<span class="evpromo-text"><b>Накроем стол</b><small>Той, ас, день рождения — соберите стол и сразу увидите чек</small></span>' +
+      '<img src="img/t-spread.webp?2" alt="">' +
+      '<span class="evpromo-text"><b>Сет для гостей</b><small>Той, день рождения, чаепитие — соберите сет и сразу увидите чек</small></span>' +
       '<span class="evpromo-go" aria-hidden="true">›</span></button></section>';
   }
 
@@ -392,7 +392,7 @@
         '<div class="setcard-foot"><div>' + (p.sum > p.price ? '<span class="price-old">' + fmt(p.sum) + '</span>' : '') +
         '<span class="price-new">' + fmt(p.price) + '</span></div>' + ctrl('s:' + s.id, 'sm') + '</div></div></article>';
     }).join('');
-    return '<section class="sec" id="sec-sets">' + secHead('Сеты') +
+    return '<section class="sec" id="sec-sets">' + secHead('Чайные сеты') +
 
       '<div class="hscroll">' + cards + '</div></section>';
   }
@@ -444,9 +444,7 @@
   // extra blocks placed after a menu section (by section id)
   var MENU_AFTER = {
     desserts: function () { return onOrderHtml(); },
-    bakery: function () { return setsHtml(); },
-    hot: function () { return reviewsHtml('sec-reviews'); },
-    second: function () { return comboHtml(); },
+    trays: function () { return setsHtml() + reviewsHtml('sec-reviews'); },
   };
 
   function onOrderHtml() {
@@ -512,7 +510,7 @@
     MENU.forEach(function (s) {
       if (s.nav && !s.hidden) links.push(['sec-' + s.id, s.nav]);
       if (s.id === 'desserts' && (window.ON_ORDER || []).length) links.push(['sec-order', 'Под заказ']);
-      if (s.id === 'bakery' && SETS.length) links.push(['sec-sets', 'Сеты']);
+      if (s.id === 'trays' && SETS.length) links.push(['sec-sets', 'Чайные сеты']);
       if (s.id === 'second' && COMBO) links.push(['sec-combo', 'Комбо']);
     });
     return links;
@@ -563,11 +561,11 @@
     }).join('');
     return '<div class="tset-head">' + (badge ? '<span class="tset-badge">' + esc(badge) + '</span>' : '') +
       '<span class="tset-g">' + to + '<small>' + guestsWord(to) + '</small></span>' +
-      (to !== s.guests ? '<span class="tset-from">готовый стол на ' + s.guests + ', пересчитан</span>' : '') + '</div>' +
+      (to !== s.guests ? '<span class="tset-from">готовый сет на ' + s.guests + ', пересчитан</span>' : '') + '</div>' +
       '<div class="tset-body"><ul class="tset-list">' + list + '</ul>' +
       '<div class="tset-total">' + fmt(t) + '</div>' +
       '<div class="tset-per">≈ ' + fmt(Math.round(t / to)) + ' на гостя</div>' +
-      '<button class="btn btn--sm" type="button" data-tset-take="' + s.guests + '">Взять этот стол</button></div>';
+      '<button class="btn btn--sm" type="button" data-tset-take="' + s.guests + '">Взять этот сет</button></div>';
   }
   function tableSetCard(s) {
     return '<article class="tset" data-tset="' + s.guests + '">' + tsetInner(s, s.guests, '') + '</article>';
@@ -584,7 +582,8 @@
       return '<button type="button" class="gq' + (G() === n ? ' on' : '') + '" data-gq="' + n + '">' + n + '</button>';
     }).join('');
     var hero = '<section class="sec ev-hero" id="evs-guests">' +
-      '<h2 class="ev-title">Накроем стол</h2>' +
+      '<h2 class="ev-title">Сет для гостей</h2>' +
+      '<p class="ev-lead">Стол не накрываем — привозим готовый сет: торты, выпечку и бауырсаки на всех гостей.</p>' +
 
       '<div class="ev-guests"><div class="ev-guests-title">Сколько гостей?</div>' +
       '<div class="guests"><button type="button" class="g-btn" data-gstep="-1" aria-label="Меньше гостей">−</button>' +
@@ -597,16 +596,16 @@
       '</section>';
 
     var TP = window.TABLE_PHOTOS || [];
-    var photos = TP.length ? '<section class="sec" id="evs-photos">' + secHead('Так мы накрываем') +
+    var photos = TP.length ? '<section class="sec" id="evs-photos">' + secHead('Наши сеты') +
       '<div class="hscroll tphotos">' + TP.map(function (src) {
-        return '<button type="button" class="tphoto" data-zoom="' + esc(src) + '" aria-label="Фото стола"><img src="' + esc(src) + '" alt="Накрытый стол" loading="lazy"></button>';
+        return '<button type="button" class="tphoto" data-zoom="' + esc(src) + '" aria-label="Фото сета"><img src="' + esc(src) + '" alt="Сет для гостей" loading="lazy"></button>';
       }).join('') + '</div></section>' : '';
 
-    var sets = EVENT_SETS.length ? '<section class="sec" id="evs-sets">' + secHead('Готовые столы') +
+    var sets = EVENT_SETS.length ? '<section class="sec" id="evs-sets">' + secHead('Готовые сеты') +
       '<p class="sec-lead" id="tsetHint"></p>' +
       '<div class="hscroll" id="tsetRow">' + EVENT_SETS.map(tableSetCard).join('') + '</div></section>' : '';
 
-    var intro = '<div class="pad" id="evs-build"><h3 class="build-title">Или соберите стол сами</h3></div>';
+    var intro = '<div class="pad" id="evs-build"><h3 class="build-title">Или соберите сет сами</h3></div>';
 
     var cats = EVCATS.map(function (cat) {
       return '<section class="sec" id="evs-' + esc(cat.id) + '">' +
@@ -623,7 +622,7 @@
   function evNavLinks() {
     var links = [['evs-guests', 'Гости']];
     if ((window.TABLE_PHOTOS || []).length) links.push(['evs-photos', 'Фото']);
-    if (EVENT_SETS.length) links.push(['evs-sets', 'Готовые столы']);
+    if (EVENT_SETS.length) links.push(['evs-sets', 'Готовые сеты']);
     EVCATS.forEach(function (c) { links.push(['evs-' + c.id, c.nav]); });
     return links;
   }
@@ -731,9 +730,9 @@
     });
     var hint = $('#tsetHint');
     if (hint) {
-      if (!m) hint.textContent = 'Возьмите готовый стол — количество можно поменять.';
-      else if (exact) hint.textContent = 'Готовый стол на ' + g + ' ' + guestsWord(g) + ' — количество можно поменять.';
-      else hint.textContent = 'Стол на ' + m.guests + ' пересчитан на ' + g + ' ' + guestsWord(g) + '.';
+      if (!m) hint.textContent = 'Возьмите готовый сет — количество можно поменять.';
+      else if (exact) hint.textContent = 'Готовый сет на ' + g + ' ' + guestsWord(g) + ' — количество можно поменять.';
+      else hint.textContent = 'Сет на ' + m.guests + ' пересчитан на ' + g + ' ' + guestsWord(g) + '.';
     }
     renderSetButtons();
   }
@@ -751,7 +750,7 @@
       var armed = armedSet === sg;
       var taken = !armed && isTaken(sg);
       var to = setTargetFor(sg);
-      b.textContent = armed ? 'Заменить мой выбор?' : taken ? '✓ Стол в чеке' : 'Взять этот стол';
+      b.textContent = armed ? 'Заменить мой выбор?' : taken ? '✓ Сет в чеке' : 'Взять этот сет';
       b.classList.toggle('btn--gold', armed);
       b.classList.toggle('btn--done', taken);
     });
@@ -759,7 +758,7 @@
   function takeSet(sg) {
     var s = EVENT_SETS.filter(function (x) { return x.guests === sg; })[0];
     if (!s) return;
-    if (isTaken(sg)) { toast('Этот стол уже выбран — нажмите «Ваш стол» внизу'); return; }
+    if (isTaken(sg)) { toast('Этот сет уже выбран — нажмите «Ваш сет» внизу'); return; }
     if (evLines().length && armedSet !== sg) {
       armedSet = sg;
       renderSetButtons();
@@ -779,8 +778,8 @@
     updateRescale();
     bump('#evbar');
     toast(to === sg
-      ? 'Стол на ' + sg + ' ' + guestsWord(sg) + ' в чеке. Количество можно менять ниже'
-      : 'Стол пересчитан на ' + to + ' ' + guestsWord(to) + '. Количество можно менять ниже');
+      ? 'Сет на ' + sg + ' ' + guestsWord(sg) + ' в чеке. Количество можно менять ниже'
+      : 'Сет пересчитан на ' + to + ' ' + guestsWord(to) + '. Количество можно менять ниже');
   }
   function setOccasion(v) {
     evForm.occasion = evForm.occasion === v ? '' : v;
@@ -1208,7 +1207,7 @@
   // ---------- regular order ----------
   function buildOrderText(no) {
     var deliv = form.mode === 'delivery';
-    var lines = ['🧾 *Заказ №' + no + ' · ' + (deliv ? 'ДОСТАВКА' : 'САМОВЫВОЗ') + ' · ' + whenText() + '*', ''];
+    var lines = ['🧾 *Tatti Dessert · Заказ №' + no + ' · ' + (deliv ? 'ДОСТАВКА' : 'САМОВЫВОЗ') + ' · ' + whenText() + '*', ''];
     cart.forEach(function (r, i) {
       var x = resolve(r.key);
       var p = r.key.split(':');
@@ -1342,8 +1341,8 @@
     var svc = sv ? '<div class="rc-line"><div class="rc-name">' + esc(sv.title) + '</div><div class="rc-sum rc-sum--muted">' + esc(sv.price || 'бесплатно') + '</div></div>' : '';
     var when = [evForm.occasion, evForm.date ? fmtDateW(evForm.date) + (evForm.time ? ', ' + evForm.time : '') : ''].filter(Boolean).join(' · ');
     return '<div class="receipt-wrap"><div class="receipt">' +
-      '<div class="rc-top"><div class="rc-logo">Восточка</div>' +
-      '<div class="rc-sub">Чек стола' + (g ? ' · на ' + g + ' ' + guestsWord(g) : '') + '</div>' +
+      '<div class="rc-top"><div class="rc-logo">tatti<span>.</span></div>' +
+      '<div class="rc-sub">Чек сета' + (g ? ' · на ' + g + ' ' + guestsWord(g) : '') + '</div>' +
       (when ? '<div class="rc-sub">' + esc(when) + '</div>' : '') +
       '</div>' + body +
       (svc ? '<div class="rc-sep"></div><div class="rc-cat">Как доставить</div>' + svc : '') +
@@ -1355,15 +1354,15 @@
   }
 
   function openEvCheck(noPush) {
-    openSheet('ev-check', { title: 'Чек стола', full: true, noPush: noPush });
+    openSheet('ev-check', { title: 'Чек сета', full: true, noPush: noPush });
     renderEvCheck();
     $('#sheetBody').scrollTop = 0;
   }
 
   function renderEvCheck() {
     if (!evLines().length) {
-      $('#sheetBody').innerHTML = '<div class="empty"><div class="empty-ic">🧾</div>Стол пока пустой<br>Выберите блюда и количество</div>';
-      setFoot('<button class="btn btn--ghost" type="button" data-close>Выбрать блюда</button>');
+      $('#sheetBody').innerHTML = '<div class="empty"><div class="empty-ic">🧾</div>Сет пока пустой<br>Выберите позиции и количество</div>';
+      setFoot('<button class="btn btn--ghost" type="button" data-close>Выбрать позиции</button>');
       return;
     }
     $('#sheetBody').innerHTML = receiptHtml() +
@@ -1374,7 +1373,7 @@
   function openEvDetails() {
     evTried = false;
     evCommentOpen = false;
-    openSheet('ev-details', { title: 'Оформление стола', full: true });
+    openSheet('ev-details', { title: 'Оформление сета', full: true });
     renderEvDetails();
     $('#sheetBody').scrollTop = 0;
   }
@@ -1411,7 +1410,7 @@
         ? '<div class="block"><h4 class="block-title">Пожелания</h4>' +
           field('comment', '', 'placeholder="Бюджет, особые пожелания" aria-label="Пожелания"', evForm.comment, 'textarea') + '</div>'
         : '<button type="button" class="addlink" data-evcomment-open>+ Добавить пожелания</button>') +
-      '<div class="block"><h4 class="block-title">Ваш стол</h4>' + thumbs +
+      '<div class="block"><h4 class="block-title">Ваш сет</h4>' + thumbs +
       [svcById(evForm.how)].filter(Boolean).map(function (s) {
         return '<div class="sum-row"><span>' + esc(s.title) + '</span><span>' + esc(s.price || 'бесплатно') + '</span></div>';
       }).join('') +
@@ -1429,14 +1428,14 @@
   // a table for today or tomorrow is flagged as urgent
   function urgentText() {
     if (!evForm.date) return '';
-    if (evForm.date === todayIso()) return 'Стол на сегодня — срочная заявка. Подтвердим в WhatsApp, успеем ли.';
-    if (evForm.date === isoPlus(1)) return 'Стол на завтра — срочная заявка. Подтвердим в WhatsApp, успеем ли.';
+    if (evForm.date === todayIso()) return 'Сет на сегодня — срочная заявка. Подтвердим в WhatsApp, успеем ли.';
+    if (evForm.date === isoPlus(1)) return 'Сет на завтра — срочная заявка. Подтвердим в WhatsApp, успеем ли.';
     return '';
   }
 
   function buildEventText(no) {
     var g = G(), t = evTotal();
-    var lines = ['🎉 *Заявка на стол №' + no + '* — Восточка', ''];
+    var lines = ['🎉 *Заявка на сет для гостей №' + no + '* — Tatti Dessert', ''];
     if (evForm.occasion) lines.push('Повод: ' + evForm.occasion);
     var sv = svcById(evForm.how);
     lines.push('Дата: ' + fmtDateW(evForm.date) + (evForm.date === todayIso() ? ' (сегодня — срочно)' : evForm.date === isoPlus(1) ? ' (завтра — срочно)' : ''));
@@ -1512,7 +1511,7 @@
     var P = window.PHOTOS || {};
     openSheet('credits', { title: 'Авторы фото', full: true });
     $('#sheetBody').innerHTML =
-      '<p class="note"><span class="note-ic">' + ICON.info + '</span><span>Фото блюд — для примера, с Wikimedia Commons. Подача в «Восточке» может отличаться.</span></p>' +
+      '<p class="note"><span class="note-ic">' + ICON.info + '</span><span>Фото блюд — для примера, с Wikimedia Commons. Подача в Tatti может отличаться.</span></p>' +
       '<div class="block credits">' + Object.keys(P).filter(function (k) {
         // only example photos that are on the site now; own photos need no credit
         var src = P[k].src;
@@ -1613,7 +1612,7 @@
     if (t.hasAttribute('data-rescale')) { rescaleTo(); return; }
     if (t.hasAttribute('data-ev-help')) {
       var g1 = G();
-      openWa('Здравствуйте! Хочу заказать стол' + (evForm.occasion ? ' (' + evForm.occasion + ')' : '') +
+      openWa('Здравствуйте! Хочу заказать сет для гостей' + (evForm.occasion ? ' (' + evForm.occasion + ')' : '') +
         (g1 ? ' на ' + g1 + ' ' + guestsWord(g1) : '') + (evForm.date ? ', ' + fmtDateW(evForm.date) : '') + '. Подскажите по меню.');
       return;
     }
